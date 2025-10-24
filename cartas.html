@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Hechizos</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overflow: scroll; /* Asegura que el scroll esté habilitado */
+        }
+        video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            color: #030000;
+        }
+        .filters {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid white;
+        }
+        .filter {
+            font-size: 14px;
+            padding: 8px;
+            border-radius: 5px;
+            width: 120px;
+            border: 1px solid #ffffff;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: black;
+            transition: background-color 0.3s;
+        }
+        .filter:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        .filters label {
+            color: #df5eff;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+        }
+        .card {
+            border-radius: 10px;
+            width: 180px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            color: black;
+            position: relative;
+            background-color: white;
+        }
+        .card.star-1::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background-image: url('plateado2.jpg');
+            background-size: cover;
+            z-index: -1;
+        }
+        .card.star-2::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background-image: url('ruby.jpg');
+            background-size: cover;
+            z-index: -1;
+        }
+        .card.star-3::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background-image: url('esmeralda.jpg');
+            background-size: cover;
+            z-index: -1;
+        }
+        .card.star-5::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background-image: url('diamante2.jpg');
+            background-size: cover;
+            z-index: -1;
+        }
+        .card.star-4::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background-image: url('oro2.jpg');
+            background-size: cover;
+            z-index: -1;
+        }
+
+.fuego { 
+    background-image: url('fuego.jpg'); 
+    color: #fff; 
+    background-size: cover;
+    background-position: center;
+}
+.agua { 
+    background-image: url('agua2.jpg'); 
+    background-size: cover;
+    background-position: center;
+}
+.tierra { 
+    background-image: url('tierra.jpg'); 
+    background-size: cover;
+    background-position: center;
+}
+.aire { 
+    background-image: url('aire.jpg'); 
+    background-size: cover;
+    background-position: center;
+}
+.oscuridad { 
+    background-image: url('oscuridad4.jpg'); 
+    color: #fff; 
+    background-size: cover;
+    background-position: center;
+}
+.electricidad { 
+    background-image: url('electricidad4.jpg'); 
+    color: #fff; 
+    background-size: cover;
+    background-position: center;
+    text-shadow: 0px 0px 5px rgba(255, 0, 0, 0.7), /* Glow effect */
+                 
+                
+
+    
+0px 0px 10px rgba(255, 0, 0, 0.5); /* Stronger outer glow */
+}
+.luz { 
+    background-image: url('luz.jpg'); 
+    background-size: cover;
+    background-position: center;
+}
+.card img.main-image {
+    width: 100%;
+    border-radius: 8px;
+}
+
+        .star-rating {
+            font-size: 18px;
+            color: gold;
+            margin: 5px 0;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .element-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+        }
+
+  @media (max-width: 600px) {
+      .filters {
+          display: flex !important;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 10px;
+        }
+      .filter {
+          width: 100%;
+          margin: 0;
+        }
+      .filters label {
+          display: block;
+          margin-bottom: 4px;
+        }
+  }
+
+    </style>
+</head>
+<body>
+    <audio id="bg-music">
+        <source src="https://www.dropbox.com/scl/fi/k85eln5jkukzgw8auarsh/Yo-y-los-que-tuvieron-etapa-Vocaloid-cuando-suena.mp3?rlkey=kpl5z8pbl6gz3w4ob3b8lx3sl&st=90mh5kmo&raw=1" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <video autoplay muted loop>
+        <source src="https://www.dropbox.com/scl/fi/ckoormrj6fgd6zcw0xgwq/galaxia.mp4?rlkey=qs4g9k0rbylylu2hnqls0bf5n&st=fqp51h7j&raw=1" type="video/mp4">
+        Tu navegador no soporta la etiqueta de video.
+    </video>
+
+    <div class="content">
+        <div class="filters">
+            <label for="element-filter">Elemento</label>
+            <select id="element-filter" class="filter" onchange="filterCards()">
+                <option value="">Todos</option>
+                <option value="fuego">Fuego</option>
+                <option value="agua">Agua</option>
+                <option value="tierra">Tierra</option>
+                <option value="aire">Aire</option>
+                <option value="oscuridad">Oscuridad</option>
+                <option value="electricidad">Electricidad</option>
+                <option value="luz">Luz</option>
+            </select>
+            <label for="star-filter">Estrellas</label>
+            <select id="star-filter" class="filter" onchange="filterCards()">
+                <option value="">Todos</option>
+                <option value="1">1 Estrella</option>
+                <option value="2">2 Estrellas</option>
+                <option value="3">3 Estrellas</option>
+                <option value="4">4 Estrellas</option>
+                <option value="5">5 Estrellas</option>
+            </select>
+            <label for="spell-filter">Hechizo</label>
+            <select id="spell-filter" class="filter" onchange="filterCards()">
+                <option value="">Todos</option>
+                <option value="daño">Daño</option>
+                <option value="apoyo">Apoyo</option>
+                <option value="control">Control</option>
+                <option value="movilidad">Movilidad</option>
+                <option value="transmutacion">Transmutación</option>
+                <option value="mejora">Mejora</option>
+                <option value="debilitamiento">Debilitamiento</option>
+                <option value="invocacion">Invocación</option>
+            </select>
+            <input type="text" id="search" placeholder="Buscar..." class="filter" onkeyup="filterCards()" />
+        </div>
+
+	    <div class="cards" id="cards">
+		<!-- Summon Chihuahua -->
+		<div class="card tierra star-1 hechizo-invocacion" onclick="openModal('Tierra', 'n1.jpg', 'El usuario puede invocar a un pequeño pero valiente perro chihuahua para que lo ayude en la pelea. Este chihuahua es ágil y rápido, y ataca a los enemigos con mordiscos y ladridos feroces. Aunque su tamaño puede ser engañoso, su determinación y valentía lo convierten en un aliado valioso en el combate',  'Menor', '1')">
+		<img src="n1.jpg" alt="Tierra" class="main-image">
+		<div class="star-rating">⭐</div>
+		<h3>Summon Chihuahua</h3>
+		<span>Elemento: Tierra</span>
+		<div>Hechizo: Invocación</div>
+		<div class="element-icon">🏔️</div>
+	    </div>
+
+            <!-- Carta de Summon Cat -->
+            <div class="card tierra star-1 hechizo-invocacion" onclick="openModal('Tierra', 'n2.jpg', 'El usuario puede llamar a un elegante y ágil gato para que lo asista en la pelea. Este felino es astuto y veloz, y ataca a los enemigos con garras afiladas y movimientos ágiles. Aunque su apariencia pueda ser tranquila, su ferocidad y destreza en combate lo convierten en un aliado formidable en la batalla.', 'Menor', '2')">
+                <img src="n2.jpg" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐ </div>
+                <h3>Summon Cat</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Quake Step -->
+            <div class="card tierra star-1 hechizo-daño" onclick="openModal('Agua', 'n3.jfif', 'Tu personaje pisa el suelo con fuerza descomunal rompiendo la tierra bajo sus pies, enviando una onda de choque poderosa hacia adelante en una línea recta. La tierra fragmentada se eleva desde el suelo, lanzando escombros hacia tus enemigos, infligiendo daño y derribándolos.', 'Menor', '3')">
+                <img src="n3.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Quake Step</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Summon Cobra -->
+            <div class="card tierra star-2 hechizo-invocacion" onclick="openModal('Tierra', 'n4.jpg', 'Tu personaje invoca a una cobra para que te ayude en la pelea. La cobra emerge de las sombras y se lanza hacia tus enemigos, mordiéndolos y causando daño venenoso. Esta astuta criatura reptil te brinda apoyo adicional en combate, atacando a tus oponentes y distrayéndolos para que puedas obtener la ventaja en la batalla.', 'Menor', '4')">
+                <img src="n4.jpg" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Summon Cobra</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Deadly Vines -->
+            <div class="card tierra star-1 hechizo-control" onclick="openModal('Tierra', 'n5.jfif', 'El usuario invoca enredaderas que paralizan al enemigo durante un cierto período de tiempo mientras lo dañan continuamente con espinas. Aunque las enredaderas son muy frágiles y pueden ser destruidas por cualquier habilidad del enemigo o aliado, es una gran oportunidad para que el equipo del usuario lance su mejor técnica, incluso si las enredaderas son destruidas.', 'Insignificante', '5')">
+                <img src="n5.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Deadly Vines</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Earth Ener -->
+            <div class="card tierra star-1 hechizo-daño" onclick="openModal('Tierra', 'n6.jfif', 'Permite al usuario generar una esfera de energía de tierra que estalla en mil fragmentos afilados al contacto con el suelo o un objetivo cercano. Estas rocas se dispersan en todas direcciones, creando una lluvia de proyectiles difíciles de esquivar para los enemigos cercanos', 'Menor', '6')">
+                <img src="n6.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Earth Ener</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Summon carnivorous plant -->
+            <div class="card tierra star-5 hechizo-invocacion" onclick="openModal('Tierra', 'n7.jfif', 'Te permite invocar a una planta carnívora para que te asista en combate. Atacará a los enemigos cercanos utilizando sus mandíbulas afiladas para morder o golpear con sus enredaderas y lanzar proyectiles venenosos. Puede crear una barrera natural que bloquea los ataques enemigos o curar al jugador y asi misma con sus propiedades regenerativas', 'Alto', '7')">
+                <img src="n7.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Summon carnivorous plant</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Moved Sand -->
+            <div class="card tierra star-3 hechizo-debilitamiento" onclick="openModal('Tierra', 'n8.jfif', 'Esta trampa es creada debajo del enemigo que Ralentiza, haciendo que caminen tan despacio que parezca que no están avanzando. Los enemigos atrapados solo pueden usar sus manos para defenderse. La habilidad no causa daño, solo limita la movilidad y tiene una duración limitada, luego desaparece.', 'Ninguno', '8')">
+                <img src="n8.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Moved Sand</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Petrify -->
+            <div class="card tierra star-1 hechizo-control" onclick="openModal('Tierra', 'n9.jfif', 'El usuario crea una área determinada de efecto en la que todos los enemigos cercanos son petrificados temporalmente, dejándolos inmóviles durante un breve período. Mientras está petrificado, el enemigo no puede moverse ni realizar ninguna acción, pero también es inmune a cualquier tipo de daño.', 'Ninguno', '9')">
+                <img src="n9.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Petrify</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Underground Grip -->
+            <div class="card tierra star-1 hechizo-control" onclick="openModal('Tierra', 'n10.jfif', 'Tu personaje se arrodilla en el suelo y entierra sus manos, solo para sacarlas repentinamente desde un lugar lejano. Esta habilidad permite que tu personaje agarre los pies de un objetivo distante y los tire hacia sí mismo, causando que el enemigo pierda el equilibrio y se caiga al suelo.', 'Menor', '10')">
+                <img src="n10.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Underground Grip</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Intangibility -->
+            <div class="card tierra star-4 hechizo-apoyo" onclick="openModal('Tierra', 'n11.jfif', 'Permite al usuario volverse inmune a ataques físicos. En situaciones con múltiples enemigos, estos pueden golpearse entre sí en lugar de dañar al usuario. Durante la intangibilidad, el usuario no puede realizar ataques físicos ni lanzar habilidades Por eso el usuario puede controlar cuándo activar o desactivar esta forma. Sin embargo sigue siendo vulnerable a ataques mágicos u otros efectos no físicos, y la habilidad tiene un tiempo de enfriamiento significativo después de su uso.', 'Ninguno', '11')">
+                <img src="n11.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Intangibility</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Stun Immunity -->
+            <div class="card tierra star-2 hechizo-mejora" onclick="openModal('Tierra', 'n12.jfif', 'Otorga al usuario inmunidad al aturdimiento, ralentización y congelación al recibir un golpe o habilidad, aunque aún recibe el daño infligido. Esto permite al usuario mantener el control y seguir activo en la batalla, evitando quedar completamente indefenso ante estos efectos. La habilidad no ofrece protección contra otros efectos y puede tener un tiempo de enfriamiento.', 'Ninguno', '12')">
+                <img src="n12.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Stun Immunity</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Summon Pitbull -->
+            <div class="card tierra star-2 hechizo-invocacion" onclick="openModal('Tierra', 'n13.jfif', 'Invoca a un poderoso pitbull para que pelee a tu lado. Aunque no es tan rápido, este fiel compañero posee una fuerza y resistencia impresionantes. Con ataques feroces, luchan juntos en el campo de batalla.', 'Intermedio', '13')">
+                <img src="n13.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Summon Pitbull</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Tectonic Plates -->
+            <div class="card tierra star-2 hechizo-debilitamiento" onclick="openModal('Tierra', 'n14.jfif', 'Esta habilidad te concede el poder absoluto sobre las placas tectónicas, generando temblores en todo el mapa sin restricciones geográficas. Al activarla, el mundo entero tiembla bajo tu control, desequilibrando a tus oponentes y haciendo que se tambaleen y caigan si intentan moverse.', 'Ninguno', '14')">
+                <img src="n14.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Tectonic Plates</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Summon Golem -->
+            <div class="card tierra star-4 hechizo-invocacion" onclick="openModal('Tierra', 'n15.jfif', 'Es una habilidad que te permite llamar a un poderoso golem de roca para asistirte en combate. Este coloso de piedra es imponente y resistente, pero su lentitud puede limitar su movilidad. Aun así, su presencia intimidante y golpes contundentes proporcionan una ventaja estratégica en la batalla.', 'Alto', '15')">
+                <img src="n15.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Summon Golem</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Geokinesis -->
+            <div class="card tierra star-4 hechizo-daño" onclick="openModal('Tierra', 'n16.jfif', 'La Geokinesis permite al jugador controlar la tierra, creando una explosión masiva bajo el enemigo al activarse, causándole daño y lanzándolo por los aires. Esto puede aprovecharse estratégicamente, ya que si el enemigo cae desde una altura considerable, como un precipicio, podría sufrir daño adicional o morir.', 'Avanzado', '16')">
+                <img src="n16.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Geokinesis</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Beastial Metamorphosis -->
+            <div class="card tierra star-4 hechizo-transmutacion" onclick="openModal('Tierra', 'n13¿7.jfif', 'Permite al jugador canalizar su lado salvaje, transformándose en una bestia poderosa. Esta técnica se activa sin consumir energía, requiriendo en su lugar almas tomadas, obtenidas al derrotar a tres enemigos. Durante la transformación, el jugador experimenta un aumento significativo en fuerza y resistencia, además, se vuelve inmune al aturdimiento.', 'Alto', '17')">
+                <img src="n17.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Beastial Metamorphosisddd</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Fiery Fists -->
+            <div class="card fuego star-1 hechizo-mejora" onclick="openModal('Tierra', 'n18.jfif', 'Envuelve los puños del usuario en llamas intensas, duplicando el poder de sus ataques básicos. Cada golpe inflige daño aumentado y causa quemaduras adicionales a los enemigos.', 'Variado', '18')">
+                <img src="n18.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Fiery Fists</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Energy Mine -->
+            <div class="card fuego star-1 hechizo-daño" onclick="openModal('fuego', 'n19.jfif', 'El usuario puede generar una bolita de energía en su mano y dejarla caer al suelo. Cuando alguien la pisa, explota en una potente detonación, es una táctica sorpresiva. Esta bolita es visible debido a su resplandor, lo que permite a los enemigos evitarla.', 'Intermedio', '19')">
+                <img src="n19.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Energy Mine</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Pyrokinesis -->
+            <div class="card fuego star-2 hechizo-daño" onclick="openModal('fuego', 'n20.jfif', 'Permite al jugador lanzar bolas de fuego ardientes desde sus manos con un gesto rápido. Estas bolas de fuego infligen daño directo y pueden quemar a los enemigos, causando daño adicional con el tiempo', 'Menor', '20')">
+                <img src="n20.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Pyrokinesis</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Laser Vision -->
+            <div class="card fuego star-2 hechizo-daño" onclick="openModal('fuego', 'n21.jfif', 'Permite al jugador disparar potentes rayos láser desde los ojos del personaje haciendo daño continuo. Durante su uso, el jugador queda inmóvil para mantener la precisión del disparo. esta esta mejor.', 'Intermedio', '21')">
+                <img src="n21.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Laser Vision</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Ashen Resurrection -->
+            <div class="card fuego star-5 hechizo-apoyo" onclick="openModal('fuego', 'n22.jfif', 'Permite al jugador renacer una vez después de ser derrotado en combate. Al ser derrotado, su cuerpo se consume en llamas y se transforma en una nube de cenizas, entrando en un breve estado de invulnerabilidad. Después de un corto tiempo, el jugador restaura su cuerpo y resurge en el mismo lugar donde fue derrotado. Esta habilidad solo puede ser utilizada una vez por partida y consume una cantidad significativa de energía.', 'Ninguno', '22')">
+                <img src="n22.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Ashen Resurrection</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Summon Fenix -->
+            <div class="card fuego star-5 hechizo-invocacion" onclick="openModal('fuego', 'n23.jfif', 'Permite al jugador llamar a un poderoso fénix para que lo asista en combate. El fénix emerge de entre las llamas, desatando ataques de fuego y energía contra los enemigos. Cuando el fénix es derrotado, resurge de entre las cenizas con renovado vigor para continuar la lucha. Sin embargo, esta habilidad solo puede ser utilizada una vez por partida.', 'Alto', '23')">
+                <img src="n23.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Summon Fenix</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Heat Aura -->
+            <div class="card fuego star-1 hechizo-debilitamiento" onclick="openModal('fuego', 'n24.jfif', 'El Aura de calor rodea al jugador con una onda de calor intenso que inflige daño continuo  a los enemigos cercanos mientras está activa. Este daño aumenta con el tiempo. Sin embargo, la habilidad tiene una duración limitada, lo que requiere una gestión estratégica durante el combate.', 'Menor', '24')">
+                <img src="n24.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Heat Aura</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Thermokinesis -->
+            <div class="card fuego star-2 hechizo-debilitamiento" onclick="openModal('fuego', 'n25.jfif', 'Otorga al usuario el control absoluto sobre la temperatura en su entorno. Puede aumentar la temperatura para reducir la energía de los enemigos, debilitándolos gradualmente, ya que la energía es necesaria para usar habilidades, tambien puede disminuir la temperatura para ralentizar el movimiento de las enemigos, la habilidad tiene un periodo de tiempo', 'Variado', '25')">
+                <img src="n25.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Thermokinesis</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Fiery Illusion -->
+            <div class="card fuego star-2 hechizo-debilitamiento" onclick="openModal('fuego', 'n26.jfif', 'Otorga al usuario el control absoluto sobre la temperatura en su entorno. Puede aumentar la temperatura para reducir la energía de los enemigos, debilitándolos gradualmente, ya que la energía es necesaria para usar habilidades, tambien puede disminuir la temperatura para ralentizar el movimiento de las enemigos, la habilidad tiene un periodo de tiempo.', 'Variado', '26')">
+                <img src="n26.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Fiery Illusion</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Flames of Judgment -->
+            <div class="card fuego star-5 hechizo-daño" onclick="openModal('fuego', 'n27.jfif', 'Lanza un castigo de llamas ardientes sobre alguien, cuyo daño aumenta dependiendo del número de pecados o asesinatos que hayan cometido en el pasado. Incluso si la víctima cae o está fuera de combate, el castigo persiste. Sin pecados, no hay daño. Esta técnica consume una enorme cantidad de energia y enfriamiento.', 'Variado', '27')">
+                <img src="n27.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Flames of Judgment</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Summon Dragon -->
+            <div class="card fuego star-4 hechizo-invocacion" onclick="openModal('fuego', 'n28.jfif', 'Permite al usuario llamar a un dragón para que lo ayude en la batalla. Este dragón, con sus habilidades devastadoras, lucha al lado, emboscando a los enemigos, lanzado llamas de su boca y dañanado con sus garras o cola. Sin embargo, consume energía.', 'Alto', '28')">
+                <img src="n28.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Summon Dragon</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Fiery Curse -->
+            <div class="card fuego star-3 hechizo-debilitamiento" onclick="openModal('fuego', 'n29.jfif', 'Permite al usuario infligir un daño inicial y aplicar una quemadura persistente al objetivo. Cada vez que el objetivo intenta moverse o realizar una acción, la quemadura reacciona, lo que resulta en un aturdimiento. Esto la convierte en una herramienta estratégica para controlar el ritmo del combate y limitar las opciones tácticas del oponente.', 'Menor', '29  ')">
+                <img src="n29.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Fiery Curse</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo:  Debilitamiento</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Drill -->
+            <div class="card fuego star-5 hechizo-daño" onclick="openModal('fuego', 'n30.jfif', 'El jugador lanza una aguja de energía que atraviesa la armadura del enemigo, causando un daño devastador y dejándolo incapacitado. En situaciones donde varios enemigos están alineados, esta puede atravesar a todos ellos, lo que la hace eficaz. Sin embargo, al viajar en línea recta, puede ser esquivada por enemigos agiles. Su uso requiere mucha energía y tiempo de enfriamiento.', 'Mortal', '30')">
+                <img src="n30.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Drill</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+
+            <!-- Carta de Disintegration Touch -->
+            <div class="card fuego star-4 hechizo-daño" onclick="openModal('fuego', 'n31.jfif', 'El jugador lanza una bolita de energía desde su dedo que avanza lentamente hacia el objetivo. Al contacto, se adhiere al enemigo y lo eleva al cielo. Después de un tiempo, explota, desintegrando al enemigo en polvo y cenizas. Requiere precisión y consume demasia energía mágica, siendo vulnerable a interrupciones si el usuario es atacado por otros jugadores debido a su lenta actuación.', 'Mortal', '31')">
+                <img src="n31.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Disintegration Touch</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+
+            <!-- Carta de Meteor Shower -->
+            <div class="card fuego star-4 hechizo-daño" onclick="openModal('fuego', 'n32.jfif', 'La técnica convoca meteoritos ardientes desde el cielo, causando un daño devastador en un área grande. Los meteoritos caen rapidamente y su impacto es devastador. Requiere cuidadosa planificación ya que puede atraer la atención no deseada de enemigos.', 'Intermedio', '32')">
+                <img src="n32.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Meteor Shower</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🔥</div>
+            </div>
+  
+
+            <!-- Carta de Blaze Fury -->
+            <div class="card fuego star-5 hechizo-mejora" onclick="openModal('Fuego', 'n33.jfif', 'Permite al usuario envolverse en llamas multiplicando su poder, velocidad de movimiento y de ataque. También inflige daño en área continuo. Sin embargo, después de su uso, el usuario queda exhausto y debilitado, disminuyendo enormemente su poder y velocidad temporalmente.', 'Variado', '33')">
+                <img src="n33.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Blaze Fury</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+
+            <!-- Carta de Umbrakinesis -->
+            <div class="card oscuridad star-1 hechizo-movilidad" onclick="openModal('Oscuridad', 'n34.jfif', 'Permite al usuario moverse rápidamente bajo la superficie usando sombras. Al activarla, una sombra oscura se extiende en el suelo y envuelve al usuario, que es absorbido hacia abajo. Tras un breve momento, el usuario reaparece detrás de la sombra del enemigo seleccionado.', 'Ninguno', '34')">
+                <img src="n34.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Umbrakinesis</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+
+            <!-- Carta de Curse of Chaos -->
+            <div class="card oscuridad star-2 hechizo-debilitamiento" onclick="openModal('Oscuridad', 'n35.jfif', 'Permite al usuario lanzar una esfera de magia oscura que, al impactar, inflige un daño inicial seguido de una confusión intensa en el objetivo, invirtiendo los controles de movimiento: avanzar resulta en retroceso, moverse hacia la izquierda hace que se desplace hacia la derecha y viceversa.', 'Ninguno', '35')">
+                <img src="n35.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Curse of Chaos</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: debilitamiento</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Screamer Curse -->
+            <div class="card oscuridad star-1 hechizo-debilitamiento" onclick="openModal('Oscuridad', 'n36.jfif', 'Desata una pequeña ráfaga que no causa daño físico directo al objetivo, pero desencadena un efecto "screamer" que asusta y perturba al objetivo. Este "screamer" aparece de forma impredecible durante cada cierto tiempo. La habilidad tiene un período promedio. Si el objetivo muere antes de que expire, el efecto se transfiere a todos sus aliados una sola vez, ', 'Ninguno', '36')">
+                <img src="n36.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Screamer Curse</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Summon Spirits -->
+            <div class="card oscuridad star-3 hechizo-invocacion" onclick="openModal('Oscuridad', 'n37.jfif', 'Permite al jugador invocar espíritus malignos que persiguen rápidamente a los enemigos, atravesando obstáculos. Estos explotan al contacto, dañando a los enemigos.', 'Intermedio', '37')">
+                <img src="n37.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Summon Spirits</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Summon Skeletons -->
+            <div class="card oscuridad star-5 hechizo-invocacion" onclick="openModal('Oscuridad', 'n38.jfif', 'Permite al usuario convocar un ejercito de esqueletos. Comba tientes: agiles equipados con espadas para combaste a cuerpo, Tanques: Protegiendo con escudos al grupo absorbiendo daño. Tiradores: Equipados con arcos para atacar a distancia con precisión. Magos: Encargados de curar y regenerar al ejercito', 'Menor', '38')">
+                <img src="n38.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐ </div>
+                <h3>Summon Skeletons</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Clones -->
+            <div class="card oscuridad star-3 hechizo-movilidad" onclick="openModal('Oscuridad', 'n39.jfif', 'Permite al usuario crear clones ilusorios de sí mismo Los clones pueden atacar físicamente, pero no lanzar habilidades. El usuario controla cuándo los clones se separan para desorientar a los enemigos o persiguen al usuario para ayudar en la batalla. Sin embargo el poder, velocidad y resistencia del usuario se dividen entre los clones. tiene un periodo de enfriamiento significativo.', 'Ninguno', '39')">
+                <img src="n39.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Clones</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Immortality -->
+            <div class="card oscuridad star-3 hechizo-apoyo" onclick="openModal('Oscuridad', 'n40.png', 'Otorga al usuario inmunidad total contra cualquier forma de daño durante un corto período de tiempo, con excepción del aturdimiento. Durante este tiempo, el usuario es invulnerable a los ataques y habilidades. Tiene un largo periodo de enfriamiento.', 'Ninguno', '40')">
+                <img src="n40.png" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Immortality</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Body Change -->
+            <div class="card oscuridad star-4 hechizo-transmutacion" onclick="openModal('Oscuridad', 'n41.jfif', 'Permite intercambiar cuerpos, transfiriendo apariencia física, energía y vida actual. Puede ser interrumpida al recibe daño y si otro personaje se interpone causara un cambio no deseado. Tras el intercambio, el jugador controla el cuerpo del enemigo y adquiere sus habilidades, mientras que el enemigo toma el cuerpo y habilidades del jugador. El intercambio solo se revierte si el dueño de esta habilidad es derrotado.', 'Ninguno', '41')">
+                <img src="n41.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Body Change</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Neurokinesis -->
+            <div class="card oscuridad star-5 hechizo-control" onclick="openModal('Oscuridad', 'n42.jfif', 'Permite al usuario entrar en la mente de un oponente y enfrentarlo en un duelo mental. Si la victima gana, expulsa al usuario y conserva su control pero si el usuario gana, obtiene el control del cuerpo de la victima en el mundo físico. Sin embargo, cada cierto tiempo, se desencadena una nueva batalla mental entre el usuario y el enemigo, brindando oportunidades a la víctima para recuperar el control.', 'Ninguno', '42')">
+                <img src="n42.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Neurokinesis</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Abyssal Portal -->
+            <div class="card oscuridad star-3 hechizo-movilidad" onclick="openModal('Oscuridad', 'n43.jfif', 'Permite al usuario abrir un portal que absorbe únicamente a la víctima, transportándola al Abismo. En este lugar sombrío, existe una salida mediante otro portal. Sin embargo, el usuario también tiene la opción de transportarse al Abismo voluntariamente, donde se enfrenta uno a uno (PvP), permitiendo tener un enfrentamiento sin distracciones ni intervenciones con otros rivales.', 'Ninguno', '43')">
+                <img src="n43.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Abyssal Portal</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Dizzy Effect -->
+            <div class="card oscuridad star-1 hechizo-debilitamiento" onclick="openModal('Oscuridad', 'n44.jfif', 'Permite al usuario, mediante un toque hacer que el rival experimente un efecto llamado Náusea. Este efecto provoca que la pantalla del jugador se mueva de forma inestable y desorientadora, lo que hace que sea más difícil controlar el personaje y realizar tareas con precisión. Puede durar desde unos segundos hasta varios minutos.', 'Ninguno', '44')">
+                <img src="n44.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Dizzy Effect</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Eclipse -->
+            <div class="card oscuridad star-2 hechizo-debilitamiento" onclick="openModal('Oscuridad', 'n45.jfif', 'Esta habilidad envuelve el área en una densa niebla oscura, reduciendo la visibilidad de los oponentes pero también afectando al usuario y a sus aliados. Aunque proporciona ventajas tácticas. como para escapar de situaciones peligrosas o para distraer a los enemigos mientras se prepara un ataque sorpresa, dura un periodo de tiempo.', 'Ninguno', '45')">
+                <img src="n45.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Eclipse</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Divine Blindness -->
+            <div class="card luz star-3 hechizo-debilitamiento" onclick="openModal('Luz', 'n46.jfif', 'El usuario emite una explosión de luz intensa desde sus manos o cuerpo, lo que ciega temporalmente a todos los que lo miren, incluidos sus enemigos y aliados cercanos. Esta ceguera momentánea dificulta la capacidad de ver durante un breve período, ofreciendo al usuario una ventaja estratégica en combate o la oportunidad de escapar de situaciones adversas. Su efecto tiene un periodo de tiempo.', 'Ninguno', '46')">
+                <img src="n46.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Divine Blindness</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Summon Butterfly -->
+            <div class="card luz star-1 hechizo-invocacion" onclick="openModal('Luz', 'n47.png', 'Invoca una hermosa mariposa para asistirlo en momentos de necesidad, tiene la capacidad de sanar las heridas del usuario, proporcionando una curación rápida y efectiva. Además, puede levantar al usuario si este cae en combate. La mariposa actúa como un compañero leal y compasivo, brindando apoyo tanto en la batalla como en la recuperación después de la misma.', 'Ninguno', '47')">
+                <img src="n47.png" alt="Luz" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Summon Butterfly</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Aegis -->
+            <div class="card luz star-3 hechizo-apoyo" onclick="openModal('Luz', 'n48.jfif', 'Genera una esfera protectora a su alrededor capaz de absorber golpes físicos y mágicos, sin embargo, tiene un límite de daño que puede absorber; si recibe demasiado daño, se romperá. Además, la barrera tiene un tiempo de uso limitado antes de desaparecer. El escudo se mantendrá lleno de aire, permitiendo al usuario permanecer en un ambiente seguro incluso en el vacío del espacio, si así lo desea. ', 'Ninguno', '48')">
+                <img src="n48.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Aegis</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Flurry of Punches -->
+            <div class="card luz star-3 hechizo-mejora" onclick="openModal('Luz', 'n49.jfif', 'El usuario canaliza su energía en una ráfaga de puñetazos extremadamente rápidos y poderosos. Cada golpe inflige el mismo daño que un golpe normal, pero debido a la velocidad con la que se lanzan, la acumulación de daño puede ser considerable. Además despues de la rafaga, el usuario ganara un una gran cantidad de velocidad de ataque por un tiempo considerado. Sin embargo, la habilidad tiene una duración limitada y un periodo de enfriamiento.', 'Variado', '49')">
+                <img src="n49.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Flurry of Punches</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Invisibility -->
+            <div class="card luz star-4 hechizo-transmutacion" onclick="openModal('Luz', 'n50.jfif', 'Permite al usuario volverse invisible por un tiempo limitado. Durante este período, su cuerpo se vuelve prácticamente indetectable para los sentidos visuales de los demás, lo que le otorga la capacidad de escapar de situaciones peligrosas o realizar ataques sorpresa. Sin embargo, las habilidades y cualquier rastro de sangre del usuario permanecen visibles, así como los brillos emitidos por las habilidades.', 'Ninguno', '50')">
+                <img src="n50.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Invisibility</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Summon Pegasus -->
+            <div class="card luz star-4 hechizo-invocacion" onclick="openModal('Luz', 'n51.jfif', 'Permite invocar al majestuoso Pegaso, una criatura mitológica, para que lo asista en combate. Montando al Pegaso, el usuario experimenta un aumento en velocidad y movilidad, en la tierra como en el cielo. En combate, el Pegaso puede embestir con su cuerno, pisar la tierra con fuerza, creando ondas de choque para impactar a los enemigos cercanos. ', 'Intermedio', '51')">
+                <img src="n51.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Summon Pegasus</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Reflective Wall -->
+            <div class="card luz star-3 hechizo-apoyo" onclick="openModal('Luz', 'n52.jfif', 'Te permite crear un muro gigante compuesto de magia dorada translúcida, que se mueve como la fluidez del agua, tiene la capacidad única de reflejar cualquier ataque o habilidad dirigida hacia él. rebotando el impacto de vuelta hacia su origen, devolviendo la fuerza del ataque al agresor. Sin embargo, el muro tiene una duración limitada y un periodo de enfriamiento.', 'Variado', '52')">
+                <img src="n52.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Reflective Wall</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Chronokinesis -->
+            <div class="card luz star-5 hechizo-control" onclick="openModal('Luz', 'n53.jfif', 'Permite al usuario ralentizar el tiempo a su alrededor, afectando tanto a aliados como a enemigos, haciendo que todo se mueva a una velocidad considerablemente más lenta, con excepción del usuario que la activó. Mientras Kronokinesis está activa, el usuario puede moverse y actuar a velocidad normal, su duracion es limitada y tiene un largo periodo de enfriamiento.', 'Ninguno', '53')">
+                <img src="n53.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Chronokinesis</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Sensory Block -->
+            <div class="card luz star-3 hechizo-debilitamiento" onclick="openModal('Luz', 'n54.jfif', 'Permite lanzar una onda de energía que afecta a un enemigo. Primero, pierde su sentido del oído, incapaces de escuchar cualquier sonido en el juego. Luego, culmina con su sentido de la vista, envolviendo sus pantallas en oscuridad total. La pantalla se vuelve completamente negra, dejándolos sin capacidad de ver su entorno, su duracion es limitado y tiene un largo enfriamiento', 'Ninguno', '54')">
+                <img src="n54.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Sensory Block</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Sharp Disk -->
+            <div class="card luz star-5 hechizo-daño" onclick="openModal('Luz', 'n55.jfif', 'Permite al jugador lanzar un disco de energía filosa que atraviesa todo en su camino, dividiendo en dos a cualquier enemigo al que impacte, causando una muerte instantánea. El disco se rompe al contacto de un individuo, superficie u otra habilidad después, limitándolo a un solo impacto. Requiere precisión debido a su trayectoria lineal, gasta demasiada energia y tiene un largo enfriamiento.', 'Mortal', '55')">
+                <img src="n55.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Sharp Disk</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Divine Resurrection -->
+            <div class="card luz star-4 hechizo-apoyo" onclick="openModal('Luz', 'n56.jfif', 'Permite al jugador revivir a un aliado caído durante la partida. Solo puede usarse una vez en toda la partida y requiere tiempo de canalización, y puede ser interrumpida por ataques enemigos. Consume una cantidad masiva de energía, tanto que podría poner en riesgo la vida del jugador. Esta decisión estratégica puede marcar la diferencia entre la victoria y la derrota.', 'Ninguno', '56')">
+                <img src="n56.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Divine Resurrection</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Hypnotist -->
+            <div class="card luz star-3 hechizo-control" onclick="openModal('Luz', 'n57.jfif', 'Es una habilidad que hace que las criaturas invocadas por los jugadores enemigos se revelen contra sus propios dueños.', 'Ninguno', '57')">
+                <img src="n57.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Hypnotist</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Clairvoyance -->
+            <div class="card luz star-1 hechizo-mejora" onclick="openModal('Luz', 'n58.jfif', 'Otorga al jugador la capacidad de ver a través de las paredes y detectar a enemigos, aliados y cualquier usuario cercano mediante un aura translúcida y brillante que los rodea. Esta habilidad proporciona una ventaja táctica al permitir al jugador anticipar movimientos, coordinar estrategias y evitar emboscadas durante el combate. Tiene una duración limitada.', 'Ninguno', '58')">
+                <img src="n58.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Clairvoyance</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Imitation -->
+            <div class="card luz star-2 hechizo-transmutacion" onclick="openModal('Luz', 'n59.jfif', 'Permite al usuario copiar temporalmente la apariencia física de otro personaje en el juego, el jugador asume la apariencia exacta del objetivo seleccionado, Sin embargo, las habilidades y estadísticas del jugador permanecen sin cambios. Esta transformación dura un tiempo limitado y proporciona al usuario una ventaja táctica al confundir al enemigo y pasar desapercibido entre ellos.', 'Ninguno', '59')">
+                <img src="n59.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Imitation</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Tracker -->
+            <div class="card aire star-2 hechizo-control" onclick="openModal('Aire', 'n60.jfif', 'Permite al usuario lanzar rayos de energía desde sus manos para golpear a los enemigos, sin importar su ubicación o visibilidad. Estos rayos persiguen automáticamente a los objetivos, sin límite de alcance, infligiendo daño al impactar. Esto proporciona al jugador una ventaja táctica al poder atacar a los enemigos desde cualquier lugar del campo de batalla.', 'Intermedio', '60')">
+                <img src="n60.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Tracker</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Wind Aura -->
+            <div class="card aire star-1 hechizo-apoyo" onclick="openModal('Aire', 'n61.jfif', 'Permite al usuario generar una explosión repelente alrededor de su cuerpo, empujando y dañando a los enemigos cercanos. La habilidad puede utilizarse estratégicamente para despejar el área, crear espacio o defenderse de ataques cuerpo a cuerpo.', 'Menor', '61')">
+                <img src="n61.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Wind Aura</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Push Blast -->
+            <div class="card aire star-3 hechizo-apoyo" onclick="openModal('Aire', 'n62.jfif', 'Permite al usuario concentrar una gran cantidad de energía en un punto específico y liberarla en forma de una poderosa ráfaga de energía. Esta ráfaga empuja hacia atrás a los enemigos cercanos en una línea recta, sin importar su fuerza o tamaño. Puede ser utilizada repetidamente, pero su uso excesivo puede agotar la energía del usuario.', 'Menor', '62')">
+                <img src="n62.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Push Blast</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Teleportation -->
+            <div class="card aire star-3 hechizo-movilidad" onclick="openModal('Aire', 'n63.jfif', 'Permite al usuario teletransportarse instantáneamente a la ubicación de otro jugador, ya sea aliado, enemigo o criatura, seleccionado previamente. Después de activar la habilidad, el usuario desaparece del lugar actual y reaparece en las coordenadas del objetivo elegido. Sin embargo, tiene un tiempo de enfriamiento, un costo de energía y obstáculos que pueden afectar su uso.', 'Ninguno', '63')">
+                <img src="n63.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Teleportation</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Eye Gust -->
+            <div class="card aire star-1 hechizo-daño" onclick="openModal('Aire', 'n64.jfif', 'Permite lanzar ráfagas de viento desde sus ojos, al ser de viento, es transparente y apenas perceptible, lo que la convierte en un ataque sorpresa efectivo. Aunque puede ser utilizada repetidamente, su efectividad depende de la precisión del usuario, ya que la ráfaga sigue una trayectoria recta. Consume popca energia y tiene un corto periodo de enfriamiento.', 'Menor', '64')">
+                <img src="n64.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Eye Gust</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Wind Pursuit -->
+            <div class="card aire star-1 hechizo-control" onclick="openModal('Aire', 'n65.jfif', 'Permite al jugador lanzar una bola de energía de viento que persigue implacablemente a un enemigo designado, infligiendo daño al impactar. Requiere una breve concentración en el objetivo, tiene un costo en recursos y un tiempo de recarga.', 'Intermedio', '65')">
+                <img src="n65.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Wind Pursuit</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Labyrinthine Shadow -->
+            <div class="card oscuridad star-4 hechizo-movilidad" onclick="openModal('Oscuridad', 'n66.jfif', 'Permite al jugador enviar a los enemigos cercanos a un laberinto oscuro y retorcido, donde se ven atrapados y sufren daño continuo mientras intentan encontrar una salida. Aunque existe una salida, es difícil de encontrar, lo que complica la escapatoria de los enemigos. Sin embargo, el uso de esta habilidad requiere una gran cantidad de energía y tiene un largo tiempo de enfriamiento.', 'Ninguno', '66')">
+                <img src="n66.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Labyrinthine Shadow</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Flight -->
+            <div class="card aire star-5 hechizo-movilidad" onclick="openModal('Aire', 'n67.jfif', 'Concede al usuario la capacidad de elevarse en el aire y volar libremente durante un período de tiempo limitado.', 'Ninguno', '67')">
+                <img src="n67.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Flight</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Toxic Haze -->
+            <div class="card aire star-2 hechizo-debilitamiento" onclick="openModal('Aire', 'n68.jfif', 'Permite al usuario crear una nube de humo venenoso que se expande rápidamente, causando daño gradual a los enemigos atrapados en su interior y reduciendo la visibilidad de todos los presentes en el área afectada, Sin embargo su area es corta', 'Menor', '68')">
+                <img src="n68.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Toxic Haze</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Aerokinesis -->
+            <div class="card aire star-2 hechizo-mejora" onclick="openModal('Aire', 'n69.jfif', 'Potencia los ataques básicos del usuario al generar automáticamente un golpe de viento adicional con cada golpe físico, el daño de la rafaga es depende de tu poder de ataque. Sin embargo, la habilidad tiene una duración limitada y un tiempo de recarga después de su uso.', 'Variado', '69')">
+                <img src="n69.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Aerokinesis</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Summon Parrot -->
+            <div class="card aire star-1 hechizo-invocacion" onclick="openModal('Aire', 'n70.jfif', 'Permite al usuario convocar a un loro astuto y ágil para ayudar en combate. Después de activar la habilidad mediante un rito arcano, el loro ataca a los enemigos con picotazos afilados y chillidos distractivos.', 'Menor', '70')">
+                <img src="n70.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Summon Parrot</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Telequinesis -->
+            <div class="card aire star-3 hechizo-control" onclick="openModal('Aire', 'n71.jfif', 'Permite al usuario manipular objetos, materiales e incluso a los enemigos a distancia, levitándolos o lanzándolos según su voluntad. Sin embargo, esta habilidad está limitada por un rango de distancia, lo que significa que solo puede influir en objetos o seres dentro de cierta proximidad al usuario y tiene un periodod de enfriamiento.', 'Ninguno', '71')">
+                <img src="n71.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Telequinesis</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Osteokinesis -->
+            <div class="card oscuridad star-4 hechizo-control" onclick="openModal('Oscuridad', 'n72.jfif', 'Permite controlar los huesos de un solo enemigo. Al activarse, el enemigo objetivo queda inmovilizado, incapaz de moverse por sí mismo mientras sus huesos son manipulados por el jugador. Este puede doblar y romper moviendolo bruscamente. Esta habilidad tiene un consumo de energia, un tiempo de enfriamiento y se puede usar sin duracion de tiempo solo hasta que sea interrumpida ¡QUE BAILE HASTA QUE MUERA!', 'Variado', '72')">
+                <img src="n72.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Osteokinesis</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Sonic Strike -->
+            <div class="card aire star-2 hechizo-debilitamiento" onclick="openModal('Aire', 'n73.jfif', 'Es una habilidad en la que el usuario acumula energía vibrante en su puño o arma y la libera en un golpe dirigido hacia un único objetivo. Al impactar, crea una onda de choque sónica que golpea al enemigo seleccionado, causando daño y aturdiéndolo temporalmente. Además, produce un fuerte estallido sonoro y un breve destello de luz en la pantalla del jugador para enfatizar su impacto.', 'Menor', '73')">
+                <img src="n73.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Sonic Strike</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Mutual Curse -->
+            <div class="card oscuridad star-5 hechizo-debilitamiento" onclick="openModal('Oscuridad', 'n74.jfif', 'Permite al usuario imponer una malcicion entre sí mismo y un enemigo seleccionado, creando un vínculo espiritual a través del cual el dolor y el sufrimiento son compartidos entre el usuario y su objetivo. Cualquier daño infligido al enemigo también afecta al usuario, y viceversa. Esta maldicion se puede romper si el usuario muere, pero la muerte del uno será la muerte del otro. Créeme, me dolió más a mí que a ti.', 'Variado', '74')">
+                <img src="n74.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Mutual Curse</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Purification -->
+            <div class="card agua star-3 hechizo-apoyo" onclick="openModal('Agua', 'n75.jpg', 'Permite al usuario purificar un solo objetivo, ya sea a sí mismo, un aliado o una criatura aliada, liberándolo de todos los efectos negativos o maldiciones que lo afecten  y es inmune a los efectos por un tiempo determinado tiene un periodo de enfriamiento y consume energia moderada.', 'Ninguno', '75')">
+                <img src="n75.jpg" alt="Agua" class="main-image">
+                <div class="star-rating"> ⭐⭐⭐</div>
+                <h3>Purification</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+            <!-- Carta de Vital Aura -->
+            <div class="card luz star-3 hechizo-apoyo" onclick="openModal('Luz', 'n76.jfif', 'Permite al usuario invocar un aura sanadora desde el suelo, envolviendo a los aliados en un resplandor de luz que restaura una pequeña cantidad de su salud. Puede ser usada repetidamente, pero cada activación consume energía del usuario. Su uso estratégico es vital debido al consumo de energía.', 'Ninguno', '76')">
+                <img src="n76.jfif" alt="Luz" class="main-image">
+                <div class="star-rating"> ⭐⭐⭐</div>
+                <h3>Vital Aura</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Supernova -->
+            <div class="card luz star-4 hechizo-daño" onclick="openModal('Luz', 'n77.jfif', 'Permite al usuario canalizar toda su energía en una poderosa bola de energía. El tamaño y la potencia dependen de la energía acumulada, requiere tiempo para canalizarse y puede ser interrupida, pero inflige un daño masivo incapacitando o eliminando enemigos, pero deja al usuario vulnerable después de su uso, ya que agota toda su energía. Victoria o derrota, El destino esta es tus manos', 'Variado', '77')">
+                <img src="n77.jfif" alt="Luz" class="main-image">
+                <div class="star-rating"> ⭐⭐⭐⭐</div>
+                <h3>Supernova</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Gale Leap -->
+            <div class="card aire star-2 hechizo-movilidad" onclick="openModal('Aire', 'n78.jfif', 'El usuario canaliza energía en sus pierna y salta impulsado por el viento, permitiéndole alcanzar alturas impresionantes. Al caer, realiza un poderoso golpe descendente que crea una onda de choque para dañar y derribar a los enemigos cercanos. Esta habilidad es útil tanto para atacar como para escapar, pero deja al usuario vulnerable mientras está en el aire. Tiene una duracion de tiempo.', 'Ninguno', '78')">
+                <img src="n78.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Gale Leap</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Elasticity -->
+            <div class="card tierra star-4 hechizo-transmutacion" onclick="openModal('Tierra', 'n79.jfif', 'Permite al usuario ajustar su estatura física a voluntad. Pueden hacerse más pequeños para esquivar ataques o infiltrarse en lugares estrechos, o aumentar su tamaño para aumentar su fuerza en combate, pero tiene limitaciones temporales.', 'Ninguno', '79')">
+                <img src="n79.jfif" alt="Tierra" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Elasticity</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+            <!-- Carta de Tychokinesis -->
+            <div class="card luz star-2 hechizo-mejora" onclick="openModal('Luz', 'n80.jfif', 'Permite al jugador influir en la suerte y la probabilidad durante el combate. Al activarla, pueden aumentar las probabilidades de golpes críticos, esquivar ataques, resistir daños fatales y obtener ventajas temporales como velocidad aumentada y regeneración rápida de salud. Estos efectos, aunque no garantizados, pueden aparecer en cualquier momento durante la activación de la habilidad, ofreciendo al jugador una ventaja impredecible en la batalla.', 'Ninguno', '80')">
+                <img src="n80.jfif" alt="Luz" class="main-image">
+                <div class="star-rating"> ⭐⭐</div>
+                <h3>Tychokinesis</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">✨</div>
+            </div>
+ 
+            <!-- Carta de Adhesion -->
+            <div class="card aire star-3 hechizo-movilidad" onclick="openModal('Aire', 'n81.jfif', 'Permite caminar sobre paredes, techos y agua, con la libertad de cambiar de dirección y detenerse en cualquier momento deseado. Sin embargo, esta fluidez se ve vulnerable ante superficies resbaladizas o irregulares. Tiene una duracion limitada, un periodo de enfriamiento y un consumo de energia cada vez que se utiliza.', 'Ninguno', '79')">
+                <img src="n81.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Adhesion</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Annulling Discharge -->
+            <div class="card electricidad star-4 hechizo-debilitamiento" onclick="openModal('Electricidad', 'n82.jfif', 'Permite al usuario lanzar una bola de energía hacia un enemigo, causando una rápida descarga que temporalmente le impide usar sus habilidades, aunque puede realizar ataques básicos. Este efecto deja al usuario vulnerable mientras se canaliza. La supresión es temporal y tiene un largo período de enfriamiento.', 'Menor', '82')">
+                <img src="n82.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Annulling Discharge</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Position Transfer -->
+            <div class="card aire star-2 hechizo-movilidad" onclick="openModal('Aire', 'n83.jfif', 'Permite lanzar una ráfaga de viento hacia el enemigo. Si la ráfaga lo alcanza, se produce un cambio de posición. Si el enemigo logra esquivar la ráfaga, no se efectúa el intercambio. Esto te da la ventaja táctica de esquivar ataques o alejarte de lugares peligrosos de manera rápida y estratégica, al mismo tiempo que colocas al enemigo en la posición peligrosa que estabas tú.', 'Ninguno', '83')">
+                <img src="n83.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Position Transfer</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Water Prison -->
+            <div class="card agua star-3 hechizo-debilitamiento" onclick="openModal('Agua', 'n84.jfif', 'Invoca una prisión de agua para atrapar a sus enemigos. Estos solo pueden asomar la cabeza en la parte superior para respirar, mientras que las paredes les impiden moverse libremente. El usuario puede atravesarlas para entrar y aprovechar sus debilidades sin ser afectado. La prisión tiene una duración limitada y desaparece con el tiempo, además puede ser destruida desde adentro o desde afuera.', 'Ninguno', '84')">
+                <img src="n84.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Water Prison</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+            <!-- Carta de The Black Hole -->
+            <div class="card oscuridad star-5 hechizo-debilitamiento" onclick="openModal('Oscuridad', 'n85.jfif', 'Crea un agujero negro que atrae a los enemigos cercanos con una fuerza magnética irresistible, ralentizándolos mientras se acercan al centro. Cuando colisionan con el agujero negro, son lanzados lejos con un daño significativo. Puede ser interrumpida a pocos segundos de activarse, tiene una duración limitada y un largo enfriamiento.', 'Variado', '85')">
+                <img src="n85.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Black Hole</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Criokinesisn -->
+            <div class="card agua star-3 hechizo-control" onclick="openModal('Agua', 'n86.jfif', 'Permite al usuario manipular el frío y el hielo a su voluntad. Al activarla, el usuario puede generar bolas de hielo que, al impactar, congelan la parte del cuerpo u objeto que tocan. Sin embargo, su uso excesivo puede agotar al usuario y afectar tanto a aliados como a enemigos.', 'Menor', '86')">
+                <img src="n86.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Criokinesis</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+            <!-- Carta de Glacial Frost -->
+            <div class="card agua star-2 hechizo-transmutacion" onclick="openModal('Agua', 'n87.jfif', 'Permite al usuario generar una extensa superficie de hielo en el suelo, causando que los enemigos que la pisen se deslicen sin control. La plataforma de hielo es lo suficientemente grande como para afectar a múltiples enemigos y tiene una duración limitada. El usuario es inmune al efecto resbaladizo de la superficie de hielo.', 'Ninguno', '87')">
+                <img src="n87.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Glacial Frost</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+            <!-- Carta de Acid Rain -->
+            <div class="card agua star-3 hechizo-debilitamiento" onclick="openModal('Agua', 'n88.jpg', 'Permite al usuario convocar una tormenta corrosiva sobre el campo de batalla, relentizando y infligiendo daño continuo, es efectiva para controlar multitudes, tiene una duración limitada y un consumo significativo de energía.', 'Menor', '88')">
+                <img src="n88.jpg" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Acid Rain</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+ 	    <!-- Carta de Frozen Tomb -->
+            <div class="card agua star-4 hechizo-control" onclick="openModal('Agua', 'n89.jpg', 'Permite lanzar una energia y congelar definitivamente a un objetivo formando una tumba de hielo, se requiere timpo de canalizacion para ejecutarla, el objetivo queda congelado, solo pudiendo ser liberado mediante calor extremo; cualquier intento de destrucción resultará en la muerte del objetivo, la habilidad tiene un tiempo de enfriamiento y un gran consumo de energia.', 'Ninguno', '89')">
+                <img src="n89.jpg" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Frozen Tomb</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+   	    <!-- Carta de Arctic Aura -->
+            <div class="card agua star-1 hechizo-debilitamiento" onclick="openModal('Agua', 'n90.jpg', 'Permite crear un aura de hielo alrededor del usuario,  ralentizando a los enemigos cercanos dentro de una área, durante la cual los enemigos experimentan una disminución en su velocidad de movimiento. Tiene duracion limitada y un tiempo de enfriamiento antes de poder ser utilizada nuevamente.', 'Menor', '90')">
+                <img src="n90.jpg" alt="Agua" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Arctic Aura</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+   	    <!-- Carta de Icy Fist -->
+            <div class="card agua star-1 hechizo-mejora" onclick="openModal('Agua', 'n91.jpg', 'Permite al jugador congelar sus puños, aumentando el daño de los ataques cuerpo a cuerpo. Además, existe una posibilidad de ralentizar a los enemigos impactados. Tras agotarse su duración, la habilidad entra en enfriamiento antes de poder usarse nuevamente.', 'Variado', '91')">
+                <img src="n91.jpg" alt="Agua" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Icy Fist</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+   	    <!-- Carta de Aquamorphosis -->
+            <div class="card agua star-5 hechizo-transmutacion" onclick="openModal('Agua', 'n92.jpg', 'Permite transformarse en una forma líquida, la cual se vuelve intangible, también le otorga aumento de velocidad y una lenta regeneracion de su salud mientras esté en contacto con el agua. Además, puede respirar bajo el agua y caminar sobre su superficie. Sin embargo, la transformación tiene una duración limitada y el personaje es muy vulnerable a ataques de tipo eléctrico.', 'Ninguno', '92')">
+                <img src="n92.jpg" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Aquamorphosis</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+   	    <!-- Carta de Tsunami -->
+            <div class="card agua star-3 hechizo-daño" onclick="openModal('Agua', 'n93.jfif', 'Permite al personaje invocar un poderoso torrente de agua que arrasa todo a su paso. Al desencadenar este maremoto masivo, inflige daño en área a los enemigos, los empuja hacia atrás y los deja aturdidos temporalmente. Además, crea charcos de lodo que  dificulta el movimiento de los enemigos afectados. Tiene un alto consumo de energíay un período de enfriamiento.', 'Alto', '93')">
+                <img src="n93.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Tsunami</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+   	    <!-- Carta de Frosty Bolt -->
+            <div class="card agua star-2 hechizo-daño" onclick="openModal('Agua', 'n94.jfif', 'Combina la fuerza del agua y la electricidad en un potente ataque que el personaje desata sobre sus enemigos. Este rayo azulado y chispeante inflige un daño considerable. Al ser lanzado, ralentiza el campo para evitar que los enemigos escapen. Tiene un alto consumo de energía y largo período de enfriamiento.', 'Alto', '94')">
+                <img src="n94.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Frosty Bolt</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+   	    <!-- Carta de Mirage -->
+            <div class="card agua star-1 hechizo-transmutacion" onclick="openModal('Agua', 'n95.jfif', 'El usuario crea una réplica exacta de sí mismo con agua, manteniendo su apariencia original y colores. La réplica imita los movimientos de reposo del usuario pero no puede realizar ninguna acción adicional. Permanece estática en el lugar donde se creó y se disuelve en agua al ser tocada, desapareciendo sin dejar rastro.', 'Ninguno', '95')">
+                <img src="n95.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Mirage</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+            <!-- Carta de Arcane Symphony -->
+            <div class="card aire star-3 hechizo-control" onclick="openModal('Aire', 'n96.jfif', 'El jugador invoca una flauta mágica y toca una melodía hipnótica que atrapa a los enemigos cercanos en un baile eterno, haciéndolos más vulnerables y drenando gradualmente su energía vital. Sin embargo, si el jugador deja de tocar por un segundo, los enemigos recuperarán el control de sí mismos.', 'Ninguno', '96')">
+                <img src="n96.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Arcane Symphony</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Magnetize -->
+            <div class="card electricidad star-1 hechizo-control" onclick="openModal('Electricidad', 'n97.jfif', 'Permite crear un campo magnético que atrae a los enemigos cercanos hacia un punto central y los estunea por un segundo, permitiendo agrupar enemigos para ataques conjuntos o distraerlos para permitir escapes. Tiene un costo de energía significativo y enfriamiento moderado.', 'Ninguno', '97')">
+                <img src="n97.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Magnetize</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Energy Absorber -->
+            <div class="card electricidad star-3 hechizo-apoyo" onclick="openModal('Electricidad', 'n98.jfif', 'Cuando el jugador activa la habilidad, extiende ambas manos hacia adelante, creando un campo de energía entre ellas. Este campo actúa como un imán para las habilidades enemigas lanzadas hacia él. Mientras las manos están extendidas, solo pueden absorber y almacenar la energía de estas habilidades, no de golpes físicos directos.', 'Ninguno', '98')">
+                <img src="n98.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Energy Absorber</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Avenging Spirit -->
+            <div class="card oscuridad star-4 hechizo-apoyo" onclick="openModal('Oscuridad', 'n99.jfif', 'Al morir, el usuario libera un Espíritu Vengador que persigue al responsable de su muerte hasta matarlo o ser destruido. Si el espíritu logra asesinar al responsable, captura su alma y revive al usuario, pero si es eliminado, desaparece para siempre. La habilidad se activa automáticamente al morir, no tiene límite de tiempo, pero reduce permanentemente la energía del usuario desde el inicio del juego.', 'Alto', '99')">
+                <img src="n99.jfif" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Avenging Spirit</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Fusion -->
+            <div class="card electricidad star-5 hechizo-mejora" onclick="openModal('Electricidad', 'n100.jfif', 'Para activarla, los jugadores deben estar cerca, equipar la habilidad y presionar un botón simultáneamente. Se fusionan en un solo personaje con combinación de ropas. Uno controla el cuerpo y el otro las habilidades. Combina  los poderes, habilidades, la vida, velocidad, percepción y manejo del personaje. Tiene límites de duración o puede deshacerse si se recibe mucho daño.', 'Ninguno', '100')">
+                <img src="n100.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Fusion</h3>
+                <span>Elemento: Magnetize</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Mimicry -->
+            <div class="card electricidad star-3 hechizo-mejora" onclick="openModal('Electricidad', 'n101.jfif', 'El jugador puede imitar temporalmente una habilidad específica de un enemigo seleccionado. La habilidad replicada varía según el enemigo elegido y puede ser ofensiva, defensiva o de apoyo. La réplica tiene una duración limitada y está sujeta a las mismas restricciones que la habilidad original del enemigo.', 'Ninguno', '101')">
+                <img src="n101.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Mimicry</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Supervelocidad -->
+            <div class="card electricidad star-3 hechizo-mejora" onclick="openModal('Electricidad', 'n102.jfif', 'Permite al jugador moverse a una velocidad increíble, superando la velocidad normal. Sin embargo, consume energía continuamente, lo que requiere una gestión cuidadosa para evitar el agotamiento.', 'Ninguno', '102')">
+                <img src="n102.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Supervelocidad</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Deception -->
+            <div class="card electricidad star-3 hechizo-mejora" onclick="openModal('Electricidad', 'n103.jfif', 'Crea una ilusión en un enemigo seleccionado, haciéndolo parecer un adversario a los aliados del enemigo, mientras que el usuario y sus compañeros ven al enemigo tal como es. Esto causa confusión y ataques erróneos entre los aliados del enemigo, esto causa que los aliados del enemigo lo ataquen como si fuera un enemigo real.', 'Ninguno', '103 ')">
+                <img src="n103.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐⭐</div>
+                <h3>Deception</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Swordgate -->
+            <div class="card luz star-5 hechizo-invocacion" onclick="openModal('Luz', 'n104.jfif', 'Permite al usuario abrir portales dimensionales para convocar una variedad de armas. Estas pueden ser desplegadas con precisión y velocidad automaticamente sin necesidad de movimiento físico. Funciona incluso cuando el jugador está incapacitado, atrapado, aturdido o congelado. Tiene un breve tiempo de enfriamiento y un bajo consumo de energía constante.', 'Variado', '104')">
+                <img src="n104.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Swordgate</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Invocación</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+   	    <!-- Carta de Gelatinous Absorption -->
+            <div class="card agua star-4 hechizo-transmutacion" onclick="openModal('Agua', 'n105.jfif', 'Permite al usuario desplegar una masa que envuelve a un enemigo. Si no es destruida, regresa al usuario para aumentar sus estadísticas temporalmente. Al expirar, la víctima es expulsada y se pierden las mejoras.. Se pueden absorber múltiples víctimas usando nuevamente la habilidad, cada una con su propio temporizador. Si el tiempo de una absorción expira, se expulsará a la última víctima absorbida, no a la primera.', 'Ninguno', ' 105')">
+                <img src="n105.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Gelatinous Absorption</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Transmutación</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+            <!-- Carta de Sealing Twister -->
+            <div class="card aire star-5 hechizo-control" onclick="openModal('Aire', 'n106.jfif', 'Permite al usuario lanzar una ráfaga de viento que arrastra al oponente hacia un frasco en el suelo. Tanto el usuario como cualquier otro pueden sellar el frasco para asegurar su encierro. La ráfaga persigue al objetivo lentamente y solo puede ser interrumpida si se ataca al usuario. El oponente puede intentar escapar antes de ser sellado. Una vez encerrado, el frasco ocupará un espacio en el inventario del jugador.', 'Ninguno', '106')">
+                <img src="n106.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Sealing Twister</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Sonic Trap -->
+            <div class="card electricidad star-5 hechizo-daño" onclick="openModal('Electricidad', 'n107.jfif', 'Permite crear una trampa sónica alrededor del enemigo usando barras resonantes de acero que emiten ondas de sonido al ser golpeadas. El jugador debe moverse rápidamente y golpear estas barras, y cada golpe emite una onda sónica que se dirige hacia el enemigo atrapado, causando daño continu. La trampa solo afecta al enemigo atrapado y no tiene tiempo de duración pero si puede ser destruida.', 'Intermedio', '107 ')">
+                <img src="n107.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Sonic Trap</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Lethal Ray -->
+            <div class="card electricidad star-5 hechizo-daño" onclick="openModal('Electricidad', 'n108.jfif', 'Desata un devastador rayo desde arriba del enemigo seleccionado, causando daño masivo. Si el usuario está por debajo del 50% de HP, el rayo inflige un 50% más de daño. Si el enemigo está incapacitado, el daño se duplica. El rayo es rápido y puede ser esquivado si el enemigo se mueve mucho mas rapido o se mueve inesperadamente, la habilidad consume mucha energía y tiene un largo tiempo de enfriamiento.', 'Mortal', '108 ')">
+                <img src="n108.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Lethal Ray</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Dimensional Window -->
+            <div class="card oscuridad star-2 hechizo-movilidad" onclick="openModal('Aire', 'n109.jfif', 'El usuario crea una ventana en el aire que actúa como un escudo temporal, absorbiendo cualquier cosa que entre en él, como ataques de energía, objetos, enemigos o aliados. Una vez absorbido, el portal desaparece. Al reactivar la habilidad, el usuario puede seleccionar una nueva ubicación para reabrir el portal y liberar lo que fue absorbido en esa ubicación.', 'Ninguno', '109')">
+                <img src="n109.jfif" alt="Aire" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Dimensional Window</h3>
+                <span>Elemento: Aire</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">💨</div>
+            </div>
+
+            <!-- Carta de Death's Parasite -->
+            <div class="card oscuridad star-4 hechizo-control" onclick="openModal('Oscuridad', 'n110.png', 'Si el usuario es ASESINADO, su espíritu entra en el cuerpo del agresor. El espíritu solo puede salir si el enemigo mata a otro usuario (no criaturas). Al cumplir esta condición, el enemigo queda paralizado unos segundos y de su estomago, el usuario emerge matándolo. Al equipar esta habilidad se le resta una cantidad significativa de energia al inicio del juego y no funciona si el usario muere por otra causa que no sea asesinato.', 'Mortal', '110')">
+                <img src="n110.png" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Death's Parasite</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Control</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Electric Aura -->
+            <div class="card electricidad star-1 hechizo-debilitamiento" onclick="openModal('Electricidad', 'n111.jfif', 'Envuelve al usuario en un campo eléctrico de corto alcance. Cuando un enemigo se acerca demasiado, es electrocutado por chispas, causando un leve daño y aturdiéndolo brevemente, lo que lo desorienta y lo deja vulnerable a otros ataques.', 'Menor', '111 ')">
+                <img src="n111.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Electric Aura</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+   	    <!-- Carta de Frost Aura -->
+            <div class="card agua star-1 hechizo-debilitamiento" onclick="openModal('Agua', 'n112.jfif', 'Crea un área de hielo alrededor del usuario que ralentiza a los enemigos, reduciendo tanto su velocidad de movimiento como su velocidad de ataque. Aunque el campo no causa daño directo, el frío extremo disminuye notablemente su agilidad.', 'Ninguno', ' 112')">
+                <img src="n112.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐</div>
+                <h3>Frost Aura</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+   	    <!-- Carta de Frozen Cascade -->
+            <div class="card agua star-4 hechizo-daño" onclick="openModal('Agua', 'n113.jfif', 'Lanza una cascada de agua helada que inflige daño significativo al impactar. Al tocar el suelo, el agua se congela, atrapando a los enemigos en una capa de hielo débil que dura unos segundos. Tras descongelarse, los enemigos quedan temporalmente ralentizados.', 'Alto', ' 113')">
+                <img src="n113.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3> Frozen Cascade</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+            <!-- Carta de Spike of Hell -->
+            <div class="card tierra star-5 hechizo-daño" onclick="openModal('Tierra', 'n114.jfif', 'Convoca enormes pinchos que emergen desde el suelo en un área amplia y definida. Estos aparecen de manera extremadamente rápida. La habilidad tiene un amplio alcance, cubriendo una gran área, y cada pincho inflige un daño masivo a quienes lo tocan. Sin embargo, esta habilidad consume demasiada energia', 'Alto', '114')">
+                <img src="n114.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Spike of Hell</h3>
+                <span>Elemento: Tierra</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🏔️</div>
+            </div>
+
+   	    <!-- Carta de Aquatic Curse -->
+            <div class="card agua star-2 hechizo-apoyo" onclick="openModal('Agua', 'n115.jfif', 'Lanza una maldición sobre un enemigo, vinculando su destino al del usuario. Cada vez que la víctima recibe daño, el usuario se cura un porcentaje del daño infligido. La maldición dura un tiempo promedio y, si la víctima es derrotada antes de que expire, el usuario recibe una curación extra significativa.', 'Ninguno', ' 115')">
+                <img src="n115.jfif" alt="Agua" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3> Aquatic Curse</h3>
+                <span>Elemento: Agua</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">💧</div>
+            </div>
+
+            <!-- Carta de Ultra Instinct -->
+            <div class="card luz star-5 hechizo-mejora" onclick="openModal('Luz', 'n116.jfif', 'Activas un estado divino en el que el usuario reacciona instintivamente a cualquier ataque y habilidad sin necesidad de pensar. El cuerpo se mueve por sí solo, tiene un tiempo de uso muy corto y consume energia moderada.', 'Ninguno', '116')">
+                <img src="n116.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Ultra Instinct</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+
+            <!-- Carta de Dynamo Energy -->
+            <div class="card electricidad star-2 hechizo-apoyo" onclick="openModal('Electricidad', 'n117.jfif', 'Permite al usuario emitir rayos eléctricos desde su cuerpo para acumular energía al sobrecargar su sistema. También se puede usarse con un aliado para que este gane energía.', 'Ninguno', '117 ')">
+                <img src="n117.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Dynamo Energy</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Apoyo</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Only One  -->
+            <div class="card luz star-4 hechizo-movilidad" onclick="openModal('Luz', 'n118.jfif', 'Transporta al usuario y a un enemigo seleccionado a una dimensión alterna completamente blanca y vacia, donde solo uno puede salir con vida. Sin límite de tiempo ni consumo de energía al activarla, es una estrategia desesperada para aislar a un enemigo poderoso y proteger al equipo, aunque el usuario se arriesga a un duelo que probablemente no pueda ganar.', 'Ninguno', '118')">
+                <img src="n118.jfif" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐</div>
+                <h3>Only One</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Materialized Energy  -->
+            <div class="card luz star-5 hechizo-mejora" onclick="openModal('Luz', 'n119.jpg', 'Convierte todo el mana del usuario en una armadura mágica que lo rodea. La defensa y el tamaño del avatar dependen directamente de la cantidad de mana disponible y no consume mana de forma continua, pero su resistencia se reduce si el usuario usa otras habilidades que gastan mana. Si la resistencia de la armadura se agota por completo, se desintegra y el mana se evapora, regresando al cuerpo del usuario.', 'Ninguno', '119')">
+                <img src="n119.jpg" alt="Luz" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Materialized Energy</h3>
+                <span>Elemento: Luz</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">✨</div>
+            </div>
+
+            <!-- Carta de Power of Lag -->
+            <div class="card electricidad star-2 hechizo-debilidad" onclick="openModal('Electricidad', 'n120.jfif', 'Apuntas a un enemigo específico y lo sometes a una interrupción de la conexión durante 10 segundos. El enemigo afectado experimenta un notable aumento en la latencia, sufriendo retrasos en sus comandos y desincronización con el entorno, lo que hace que sus movimientos y ataques sean erráticos y lentos, al igual que sus habilidades. Visualmente, el enemigo ve glitches y distorsiones en su pantalla.', 'Ninguno', '120 ')">
+                <img src="n120.jfif" alt="Electricidad" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Power of Lag</h3>
+                <span>Elemento: Electricidad</span>
+                <div>Hechizo: Debilidad</div>
+                <div class="element-icon">⚡</div>
+            </div>
+
+            <!-- Carta de Final Sacrifice -->
+            <div class="card fuego star-5 hechizo-daño" onclick="openModal('fuego', 'n121.jfif', 'Permite al usuario agarrar a un enemigo y canalizar energía mientras ambos presionan botones para mantener el agarre o liberarse, hasta quedarse sin energía. La habilidad culmina en una explosión cuyo daño depende del daño base de la habilidad: menos del 100% HP del enemigo lo deja en pie; entre 100% y 150%, lo incapacita; y más del 150%, lo mata. En todos los casos, el usuario serán reducido a cenizas tras la explosión.', 'Mortal', '121')">
+                <img src="n121.jfif" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐⭐⭐⭐</div>
+                <h3>Final Sacrifice</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Daño</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Vision of Terror -->
+            <div class="card oscuridad star-2 hechizo-debilitamiento" onclick="openModal('Oscuridad', 'n122.jpg', 'Crea una serie de ilusiones perturbadoras que afectan directamente la percepción del jugador objetivo, ocurriendo de manera escalonada. Primero, el jugador ve cómo una de sus manos parece desprenderse violentamente, con sangre salpicando su pantalla, solo para regresar a la normalidad después de unos segundos. Pasados ​​otros 5 segundos, otra ilusión se activa: un pie parece cortarse y salir volando. Luego, puede parecer que su espalda se desgarra brutalmente. Estas ilusiones suceden una a una durante un tiempo promedio definido, alternando entre la realidad y las aterradoras visiones. Sin embargo, ninguna de estas imágenes tiene efectos reales; son simples proyecciones mentales diseñadas para intimidar y desestabilizar emocionalmente al jugador antes de que todo vuelva a la normalidad.', 'Ninguno', '122')">
+                <img src="n122.jpg" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Vision of Terror</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Debilitamiento</div>
+                <div class="element-icon">🌑</div>
+            </div>
+
+            <!-- Carta de Crimson Madness -->
+            <div class="card fuego star-2 hechizo-Mejora" onclick="openModal('fuego', 'n123.png', 'El usuario entra en un estado de locura de combate, ignorando el dolor y atacando sin cesar. Por cada golpe que acierte, recupera vida equivalente a un porcentaje del daño infligido. Mientras dure la habilidad, el usuario no puede retroceder ni esquivar, solo avanzar y atacar. Ideal para situaciones donde la única opción es luchar hasta el final.', 'Ninguno', '123')">
+                <img src="n123.png" alt="Fuego" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Crimson Madness</h3>
+                <span>Elemento: Fuego</span>
+                <div>Hechizo: Mejora</div>
+                <div class="element-icon">🔥</div>
+            </div>
+
+            <!-- Carta de Sombra Astral -->
+            <div class="card fuego star-2 hechizo-movilidad" onclick="openModal('Oscuridad', 'n124.png', 'Le permite separar su cuerpo y su alma, controlando una forma demoníaca poderosa mientras su cuerpo real queda quieto y vulnerable.', 'Ninguno', '124')">
+                <img src="n124.png" alt="Oscuridad" class="main-image">
+                <div class="star-rating">⭐⭐</div>
+                <h3>Sombra Astral</h3>
+                <span>Elemento: Oscuridad</span>
+                <div>Hechizo: Movilidad</div>
+                <div class="element-icon">🌑</div>
+            </div>
+    </div>
+
+<div class="modal" id="modal" style="display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; position: fixed; top: 0; left: 0; background-color: rgba(0, 0, 0, 0.5);">
+    <div class="modal-content" style="background-color: white; padding: 20px; border-radius: 8px; max-width: 600px; width: 90%; display: flex; flex-direction: column; gap: 20px;">
+        <span class="close-btn" onclick="closeModal()" style="position: absolute; top: 10px; right: 10px; font-size: 24px; cursor: pointer;">X</span>
+        <h2 id="modal-title"></h2>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <img id="modal-image" src="" alt="" style="max-width: 300px; width: 100%; border-radius: 8px;">
+            <p id="modal-description" style="flex: 1;"></p>
+        </div>
+<div style="display: flex; justify-content: center; gap: 20px; width: 100%; max-width: 100px;">
+    <p><strong>Daño:</strong> <span id="modal-casting-time"></span></p>
+</div>
+        <p><strong>N°:</strong> <span id="modal-code"></span></p>
+    </div>
+</div>
+
+
+    <script>
+    // Filtro de cartas
+    function filterCards() {
+        const elementFilter = document.getElementById("element-filter").value;
+        const starFilter = document.getElementById("star-filter").value;
+        const spellFilter = document.getElementById("spell-filter").value;
+        const searchQuery = document.getElementById("search").value.toLowerCase();
+
+        const cards = document.querySelectorAll(".card");
+        cards.forEach(card => {
+            const matchesElement = !elementFilter || card.classList.contains(elementFilter);
+            const matchesStars = !starFilter || card.classList.contains(`star-${starFilter}`);
+            const matchesSpell = !spellFilter || card.classList.contains(`hechizo-${spellFilter}`);
+            const matchesSearch = card.textContent.toLowerCase().includes(searchQuery);
+
+            if (matchesElement && matchesStars && matchesSpell && matchesSearch) {
+                card.style.display = "block";
+            } else {
+                card.style.display = "none";
+            }
+        });
+    }
+
+
+        // Abrir el modal
+        function openModal(title, image, description, castingTime, code) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-image').src = image;
+            document.getElementById('modal-description').textContent = description;
+            document.getElementById('modal-casting-time').textContent = castingTime;
+            document.getElementById('modal-code').textContent = code;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        // Cerrar el modal
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+      let audioStarted = false;
+      function iniciarMusicaAlPrimerClick() {
+        if (!audioStarted) {
+          const audio = document.getElementById('bg-music');
+          audio.play().catch(error => console.log('Error al reproducir audio:', error));
+          audioStarted = true;
+        }
+      }
+      document.addEventListener('click', iniciarMusicaAlPrimerClick, { once: true });
+  </script>
+</body>
+</html>
